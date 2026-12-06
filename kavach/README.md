@@ -27,10 +27,12 @@ tests/
   test_schemas.py    one rejection test per request rule (unchanged)
   test_layout.py     fails if a service imports FastAPI or a schema imports a service
   test_explain.py    explainer templates, evidence numbers, /v1/explain errors
+  test_architecture.py  ADR 0001 guards: one FastAPI app, no HTTP between modules, build = latest release
 ```
 
 Request rules and why each exists: [`docs/request-models.md`](docs/request-models.md).
 How decisions are explained, and why templates instead of an LLM: [`docs/explainer.md`](docs/explainer.md).
+Why KAVACH is one service, not microservices, and when that changes: [`docs/adr/0001-monolith-first.md`](docs/adr/0001-monolith-first.md) (all decisions: [`docs/adr/`](docs/adr)).
 
 Rule of thumb: a new endpoint is one function in `routers/`, its logic in `services/`, and its input and output models in `schemas/`.
 

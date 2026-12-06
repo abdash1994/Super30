@@ -2,6 +2,27 @@
 
 One release every Sunday. Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.5.0] - 2026-12-06
+
+Weeks 4 and 5 (Days 21 to 34). There was no v0.4.0: the Day 27 release was skipped, so this release covers both weeks.
+
+### Added
+
+- KAVACH architecture decision record 0001, "Monolith first": one deployable service with module boundaries, the costs accepted, and four measured triggers for splitting a module out. Guarded by `kavach/tests/test_architecture.py` (one FastAPI app, no HTTP between our own modules, one dependency list).
+- KAVACH `POST /v1/explain`: a past fraud decision in plain English, biggest reasons first, every number traced to the decision's evidence (#44).
+- KAVACH Pydantic request models with Field constraints and a rejection test for every rule (#14).
+- Lab 15: agent with an allowlisted file tool and a confirmation step; 6/6 harmful requests stopped, 0 files deleted (#36).
+- Lab 19: ticket-triage automation that logs cost per run; 20 tickets cost $0.0368, and a $0.25 budget stops a 200-ticket run after 135 tickets (#40).
+- Lab 20: PDF cleaning plus query rewriting; right paragraph found 2/10 on raw text, 5/10 after cleaning, 10/10 with rewriting (#42).
+
+### Changed
+
+- KAVACH build number is now 0.5.0 (it had stayed at 0.1.0 since the scaffold). A test now fails if `/v1/status` reports a build that is not the latest release in this changelog.
+
+### Pending
+
+- Not built yet, carried over: Lab 06 (Day 9), Labs 17 and 18 (Days 21 and 22), the KAVACH README rewrite (Day 23), Lab 21 (Day 27), the KAVACH LLM-mock tests and error JSON (Day 28), Labs 22 to 25 (Days 29, 30, 32, 33) and the KAVACH hot-endpoint cache (Day 31).
+
 ## [0.3.0] - 2026-11-22
 
 Week 3 (Days 14 to 20).
