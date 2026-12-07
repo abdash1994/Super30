@@ -4,7 +4,7 @@ My Super30 course project, built the way a client engagement runs: a requirement
 
 The KAVACH video series on my YouTube channel, Problem to Prod, walks through each stage.
 
-**Result: `POST /v1/explain` turns a fraud decision into plain English with its evidence; 66 tests pass in CI, including one that proves every number in the explanation comes from the decision.**
+**Result: slow work now runs on a background worker with 3 tries and a dead-letter list, and `POST /v1/reports` sent twice with the same `Idempotency-Key` creates one job, not two (a test fires 20 identical requests at once and gets exactly one).**
 
 ## Layout
 
@@ -13,16 +13,23 @@ app/
   main.py            create_app(): wires the routers together, nothing else
   routers/           thin HTTP layer: parse the request, call a service, return it
     health.py        GET /health (unversioned, for infrastructure)
-    v1.py            GET /v1/status, POST /v1/explain (versioned, for clients)
+    v1.py            GET /v1/status, POST /v1/explain, POST /v1/reports, GET /v1/jobs/... (versioned)
   services/          business logic; never imports FastAPI
     status.py        builds the health and status answers
     decisions.py     in-memory decision store (seeded with one demo decision)
     explainer.py     decision -> plain-English summary and reasons
+    jobs.py          in-process job queue: retries with backoff, dead-letter, worker thread
+    idempotency.py   Idempotency-Key store: same key + same body = same result
+    background.py    the job handlers, plus the shared queue, worker and key store
   schemas/           data shapes in and out
     requests.py      ScoreRequest, ExplainRequest (strict input rules)
     responses.py     HealthResponse, StatusResponse (the response contract)
     decisions.py     Decision, Signal, ExplanationResponse
+    jobs.py          ReportRequest, JobResponse, JobStatus
 tests/
+  test_jobs.py       retries, backoff, dead-letter, worker thread (fake clock, no sleeps)
+  test_idempotency.py  replay, conflict, expiry, 20 simultaneous requests -> 1 job
+  test_reports_api.py  POST /v1/reports and GET /v1/jobs end to end
   test_api.py        endpoints, versioning rules (unchanged by the refactor)
   test_schemas.py    one rejection test per request rule (unchanged)
   test_layout.py     fails if a service imports FastAPI or a schema imports a service
@@ -33,6 +40,8 @@ Request rules and why each exists: [`docs/request-models.md`](docs/request-model
 How decisions are explained, and why templates instead of an LLM: [`docs/explainer.md`](docs/explainer.md).
 
 Rule of thumb: a new endpoint is one function in `routers/`, its logic in `services/`, and its input and output models in `schemas/`.
+
+How slow work, retries, dead-letter and idempotency keys work: [`docs/background-jobs.md`](docs/background-jobs.md).
 
 ## Run it
 
@@ -51,6 +60,9 @@ uvicorn app.main:app --reload      # then open http://127.0.0.1:8000/docs
 | GET | `/health` | No | Liveness: "is the process up?" For load balancers and uptime monitors |
 | GET | `/v1/status` | Yes | Which service, API version and build a client is talking to |
 | POST | `/v1/explain` | Yes | A past decision in plain English, biggest reasons first, each with observed value and threshold. 404 if unknown |
+| POST | `/v1/reports` | Yes | Start an explanation report in the background. Needs an `Idempotency-Key` header. 202 with a job; same key again returns the same job; same key with a different body is 409 |
+| GET | `/v1/jobs/{job_id}` | Yes | How a job is going: `queued`, `running`, `succeeded` (with `result`) or `dead_letter` (with `last_error`) |
+| GET | `/v1/jobs/dead-letter` | Yes | Every job that gave up, so someone can look at it |
 
 ## Versioning policy
 
