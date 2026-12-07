@@ -13,6 +13,7 @@ from app.schemas.decisions import (
     Signal,
     SignalCode,
 )
+from app.schemas.jobs import JobResponse, JobStatus, ReportRequest
 from app.schemas.requests import (
     ExplainRequest,
     Location,
@@ -33,9 +34,12 @@ __all__ = [
     "SignalCode",
     "ExplainRequest",
     "HealthResponse",
+    "JobResponse",
+    "JobStatus",
     "Location",
     "MerchantCategory",
     "PaymentChannel",
+    "ReportRequest",
     "ScoreRequest",
     "StatusResponse",
     "StrictModel",
