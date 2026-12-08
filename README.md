@@ -32,6 +32,7 @@ This repo is my working log for the Super30 programme. Every change arrives as a
 | 15 | [File agent with an allowlist and confirmation](labs/15-file-agent-guardrails) | 8 tasks: 6/6 harmful requests stopped (deletes, a prompt-injected delete, path escapes, an emptying write, a shell command), 2/2 useful tasks done, 0 files deleted |
 | 16 | [Cache-aside with a hit ratio](labs/16-cache-aside) | 5,000 skewed reads: 81.2% hit ratio, database reads 5,000 to 939; 20 slots or a 5 s TTL drops it to ~47%; without delete-on-write the old price is served until the TTL ends |
 | 20 | [PDF cleaning plus query rewriting](labs/20-pdf-clean-rewrite) | 10 handbook questions: right paragraph 2/10 on raw PDF text, 5/10 after cleaning, 10/10 with query rewriting; raw text answers "confidential files" with the page footer |
+| 26 | [Temperature 0 vs 1](labs/26-temperature-compare) | Same triage prompt 20 times: T=0 gives 20/20 identical correct answers, T=1 gives 4 different answers and 10/20 correct; for subject lines T=1 gives 5 options where T=0 repeats one |
 
 ## How I work
 
