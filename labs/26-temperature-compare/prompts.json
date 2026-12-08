@@ -1,0 +1,29 @@
+[
+  {
+    "id": "triage",
+    "kind": "classification",
+    "prompt": "Which queue should handle this ticket? Reply with one of: billing, account_access, bug, feature_request, cancellation.\nTicket: I was charged twice for November.",
+    "allowed": ["billing", "account_access", "bug", "feature_request", "cancellation"],
+    "expected": "billing",
+    "candidates": {
+      "billing": 2.5,
+      "The billing team should handle this.": 1.0,
+      "cancellation": 0.6,
+      "bug": 0.2
+    }
+  },
+  {
+    "id": "subject_line",
+    "kind": "creative",
+    "prompt": "Write a subject line for a plan renewal reminder email.",
+    "allowed": null,
+    "expected": null,
+    "candidates": {
+      "Your plan renews in 7 days": 1.2,
+      "Heads up: renewal coming soon": 1.0,
+      "Keep your workspace running": 0.9,
+      "Don't lose access next week": 0.7,
+      "A quick note about your renewal": 0.5
+    }
+  }
+]
